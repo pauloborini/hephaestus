@@ -14,7 +14,7 @@
       "destination": ".app-work/archive/guides/",
       "confidence": "alta",
       "since": "D29+Argus",
-      "reason": "todo guide executado vai ao espelho; a cascata expande `.app-work/archive/guides/` para `.app-work/archive/guides/<NOME>_GUIDE|arquivo/` (DEC-002)"
+      "reason": "todo guide executado vai ao espelho; a cascata expande `.app-work/archive/guides/` para `.app-work/archive/guides/<YYYY-MM>/semana-<N>/<NOME>_GUIDE|arquivo/` (DEC-002)"
     },
     {
       "pattern": "brainstorms (`docs/brainstorming/`, equivalentes)",

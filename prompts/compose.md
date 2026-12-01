@@ -111,10 +111,11 @@ Before concluding composition:
 1. confirm every `rules` fragment went to some file in `project-rules/rules/*`;
 2. confirm every `index` fragment is reflected in some `project-rules/index/*`;
 3. confirm every `reference` fragment went to `project-rules/reference/*` or was omitted with justification;
-4. record `unknown`, conflicting, or low-confidence fragments as pending;
-5. confirm `AGENTS.md` did not become a rules dump;
-6. record external references cited by `project-rules/` files in `.hephaestus/staging/.hephaestus/manifests/external-references-report.json`;
-7. persist `.hephaestus/staging/.hephaestus/manifests/coverage-map.json` with one entry per fragment (`fragmentId` + destination: `artifactType`, `outputPath`, `derivedFrom`, `validationStatus`) and `lastUpdatedAt` at write time; `vault` territory entries already decided by `reconcile` are preserved (never rewritten by hand); the file must match `schemas/coverage-map.schema.json`.
+4. confirm every file under `project-rules/rules/`, `project-rules/reference/`, and `project-rules/contracts/` is triggered by at least one `project-rules/index/*.md` (no orphan governance files);
+5. record `unknown`, conflicting, or low-confidence fragments as pending;
+6. confirm `AGENTS.md` did not become a rules dump;
+7. record external references cited by `project-rules/` files in `.hephaestus/staging/.hephaestus/manifests/external-references-report.json`;
+8. persist `.hephaestus/staging/.hephaestus/manifests/coverage-map.json` with one entry per fragment (`fragmentId` + destination: `artifactType`, `outputPath`, `derivedFrom`, `validationStatus`) and `lastUpdatedAt` at write time; `vault` territory entries already decided by `reconcile` are preserved (never rewritten by hand); the file must match `schemas/coverage-map.schema.json`.
 
 ## External dependencies report
 
@@ -142,7 +143,7 @@ The report must match `schemas/external-references-report.schema.json`.
 ## Governance validator
 
 - stage `project-rules/scripts/validate_project_rules.py` as a byte-for-byte copy of `templates/project-rules/scripts/validate_project_rules.py`, in every mode: `create` when absent, `overwrite` when the repository bytes differ from the kit copy (a kit-maintained file, `prompts/plan.md`), `keep` when identical; never adapt its content to the project;
-- project-specific needs go through its flags only (`--root`, `--extra-source <path>` for an extra governance file outside `project-rules/`, repeatable); the flags live in the gate command, never in the copy;
+- project-specific needs go through its flags only (`--root`, `--extra-source <path>` for an extra governance file outside `project-rules/`, `--allow-external <path>` for an explicitly verified `status: valid` location pointer outside `project-rules/` such as a project defect registry or legal document directory — file path or directory prefix ending in `/`, repeatable; never for `should-internalize` or `fragile` dependencies); the flags live in the gate command, never in the script;
 - fill the `validate` row of `project-rules/rules/operational_rules.md` and the governance gate in `AGENTS.md` `### 4. Validation` with the command that runs the installed copy with `python3` from the repository root, plus the project flags (the form is in the `validate` row of `templates/project-rules/rules/operational_rules.md.template`); when the project already exposes the same command through its task runner (a Makefile target, a package script), cite that alias instead. The kit never edits a task runner or any file outside the four territories: a missing alias is a closeout recommendation, never a write;
 - mention `project-rules/scripts/` in the repository-structure section of `AGENTS.md`, like the other `project-rules/` components.
 

@@ -60,6 +60,10 @@ Scope: <one line>
 
 ### 3. Execution
 
+**Complete code, no workarounds or partial states.** Code is never a partial state: always implement the complete, cleanest solution following the project's decided architecture and code-style patterns, with no workarounds. If the project does not yet have a decided pattern or specific code style for the touched area, propose a clear pattern before implementing and, once confirmed, record it in `project-rules/rules/` so the codebase follows a consistent standard from the start.
+
+**No escape hatches.** Do not leave `TODO`/`FIXME` comments, defensive deferrals, or inflated effort estimates to postpone the right fix within scope; if the right solution is viable now, implement it now. Do not create unsolicited explanatory `.md` docs, and do not turn a one-off correction into a permanent rule unless explicitly asked.
+
 **Criterion before code.** Translate the task into verification: "add validation" → what proves invalid input is rejected; "fix bug" → what reproduces the defect and what proves the fix; "refactor X" → what was green stays green. Not every verification is a test: follow `operational_rules.md` §Tests. When no test is requested or required by an applicable rule, use a static gate and code evidence.
 
 **Simplicity.** Minimum code that solves, nothing speculative:
@@ -74,7 +78,7 @@ Scope: <one line>
 
 - Do not "improve" adjacent code, comments, or formatting.
 - Do not refactor what is not broken.
-- Follow the existing style, even when disagreeing with it.
+- Follow healthy existing conventions and formatting, even when disagreeing with personal preference, but never replicate workarounds or anti-patterns just for local consistency; report any bad pattern found in the touched area instead of propagating it.
 - Pre-existing dead code: point it out, do not delete it.
 - Orphans created by your change (import, var, fn): remove them.
 - A pre-existing blocker **inside the boundary** may be fixed. An adjacent finding is reported, not fixed.
@@ -85,8 +89,9 @@ Every changed line must trace to the request.
 
 ### 4. Validation
 
-- Apply `project-rules/rules/operational_rules.md`: gates, tests, baseline, and closeout are normed there — this file does not repeat them.
-- Diff gates: <stack static-analysis command> on each touched boundary; governance diff: <project structural validator>.
+- Apply `project-rules/rules/operational_rules.md`: gates, tests, baseline, and closeout are normed there, so this file does not repeat them.
+- Diff gates: <stack static-analysis command> on each touched boundary; governance diff: <project governance validator command, running `project-rules/scripts/validate_project_rules.py`>.
+- For UI or user-facing flows when the project supports it, verify the feature end-to-end (screenshots, recordings, or E2E checks against the spec) rather than relying on code inspection alone.
 - Close against the criterion defined in `### 3. Execution`, not against an impression of done.
 
 ## Internal precedence
@@ -104,14 +109,14 @@ Engineering rules are self-contained in `AGENTS.md` and `project-rules/`: an ind
 ## Repository structure and documentation
 
 - <Main apps/packages/folders and their roles; for a single-app repository, the root and relevant folders>.
-- `project-rules/`: indexes, structural rules, code references, and generated contracts — every existing component is reachable via internal precedence or referenced here.
+- `project-rules/`: indexes, structural rules, code references, generated contracts, and `scripts/validate_project_rules.py` — every existing component is reachable via internal precedence or referenced here.
 - Living product: `_app-vault/docs/decisions/` (`### DEC-NNN`); map: `_app-vault/INDEX.md`; local decision protocol: `_app-vault/docs/TEMPLATES/DECISION_PROTOCOL.md`. Process: `.app-work/`; organization map and rule: `.app-work/INDEX.md`. Each vault/process folder has its own index/README — do not duplicate folder structure here. Templates: `_app-vault/docs/TEMPLATES/`.
 - Do not create product docs in `project-rules/`. `reference/` holds only examples, catalogs, or structural configuration triggered by an index.
 
 ## Product
 
-- Living truth only in `_app-vault/docs/decisions/` (`### DEC-NNN` clauses). `INDEX.md` is a map — a pointer, not content.
-- `.app-work/` is process: never a rule input. Responsibilities: `_app-vault/` holds product/decisions (via `INDEX.md`); `.app-work/` holds execution/process (via `INDEX.md`).
+- Living truth only in `_app-vault/docs/decisions/` (`### DEC-NNN` clauses). `_app-vault/INDEX.md` is a map — a pointer, not content.
+- `.app-work/` is process: never a rule input. Responsibilities: `_app-vault/` holds product/decisions (via `_app-vault/INDEX.md`); `.app-work/` holds execution/process (via `.app-work/INDEX.md`).
 - A request that **contradicts** a living decision → warn once before applying: `⚠️ Previous decision: <value> (<file:line>) → request: <new>. Also affected: <what else depends on this>. Confirm?` Confirmed → change the text under the existing `DEC-NNN` (**the ID does not change**), append the trail note per `_app-vault/docs/TEMPLATES/DECISION_PROTOCOL.md`, and apply that confirmation to every dependent artifact and step in the current objective without asking again. Denied → do not apply.
 - Before writing decisions, read the local protocol above, including the live/removed ID inventory and index updates. A request that **adds without contradicting** → no alert and no note: new clause with `DEC-NNN` = `max+1`, never reuse a number.
 - Do not relitigate a closed decision.

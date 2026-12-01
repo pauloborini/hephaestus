@@ -18,6 +18,8 @@ Describe how to interpret the canonical structure without tying the kit to any s
   - support, examples, and long contracts
 - `project-rules/contracts/*`
   - external contracts (e.g. OpenAPI), when present — consult-only
+- `project-rules/scripts/validate_project_rules.py`
+  - kit-maintained governance validator (byte-for-byte copy of the kit template)
 - `.hephaestus/manifests/*`
   - traceability, coverage, and validation of the generation process
 

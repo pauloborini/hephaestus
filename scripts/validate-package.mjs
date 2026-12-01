@@ -58,7 +58,8 @@ const loadPropertyNames = (schemaRelPath, pointer = "properties") => {
   return new Set(Object.keys(value));
 };
 
-const PLACEHOLDER_PATTERN = /<preencher[^>]*>|<[^>]*preencher[^>]*>/i;
+const PLACEHOLDER_PATTERN =
+  /<preencher[^>]*>|<[^>]*preencher[^>]*>|<fill in during synthesis\b[^>]*>|<Project name>|<Nome do projeto>/i;
 
 // Chave de resposta: sha256 do contexto normalizado (regra geral) ou o
 // `reason` kebab-case de uma pergunta do próprio kit com uma instância por
@@ -67,14 +68,17 @@ const PLACEHOLDER_PATTERN = /<preencher[^>]*>|<[^>]*preencher[^>]*>/i;
 const isValidQuestionKey = (questionKey) =>
   /^[a-f0-9]{64}$/.test(questionKey) || /^[a-z0-9]+(-[a-z0-9]+)+$/.test(questionKey);
 
-const AGENTS_HEADER_PATTERN = /^# .+— contrato do agente/m;
+const AGENTS_HEADER_PATTERN = /^# .+— (?:contrato d[eo] agentes?|agent contract)/im;
+const AGENTS_OBSOLETE_STOP_PATTERN =
+  /\*\*(?:Parada obrigat[oó]ria|Mandatory stop)\b|⛔\s*(?:PARADA:\s*VIOLANDO REGRA|STOP:\s*VIOLATING\s+(?:PROJECT\s+)?RULE)/i;
 
 // Âncora dupla (SCHEMA.md §8): o AGENTS.md gerado aponta os dois mapas —
 // `_app-vault/INDEX.md` (produto/decisão) e `.app-work/INDEX.md` (processo) —
 // e declara a proibição de `.app-work/` como insumo de regra.
-const AGENTS_ANCHOR_PATTERN = /_app-vault\/INDEX\.md/;
+const AGENTS_ANCHOR_PATTERN = /[_.]app-vault\/INDEX\.md/;
 const AGENTS_PROCESS_ANCHOR_PATTERN = /\.app-work\/INDEX\.md/;
-const AGENTS_PROCESS_BAN_PATTERN = /\.app-work\/[^\n]*nunca insumo de regra/i;
+const AGENTS_PROCESS_BAN_PATTERN =
+  /\.app-work\/[^\n]*(?:nunca (?:insumo|entrada) de regra|never a rule input)/i;
 
 // `CLAUDE.md` é ponte, nunca contrato paralelo: quando existe, contém somente
 // a linha `@AGENTS.md`. Ausente é legal (pacote gerado antes da ponte).
@@ -164,10 +168,13 @@ const checkAgents = (root) => {
   }
   const contents = fs.readFileSync(agentsPath, "utf8");
   if (!AGENTS_HEADER_PATTERN.test(contents)) {
-    fail("AGENTS.md: first heading does not match `<project name> — contrato do agente`");
+    fail("AGENTS.md: first heading does not match `<project name> — agent contract` / `contrato do agente`");
   }
   if (PLACEHOLDER_PATTERN.test(contents)) {
-    fail("AGENTS.md: contains placeholder (`<...>` / `<preencher...>`) — must be replaced");
+    fail("AGENTS.md: contains synthesis placeholder (`<fill in during synthesis...>` / `<preencher...>`) — must be replaced");
+  }
+  if (AGENTS_OBSOLETE_STOP_PATTERN.test(contents)) {
+    fail("AGENTS.md: uses obsolete pre-v11 mandatory-stop protocol (`Parada obrigatória` / `Mandatory stop`) — upgrade fixed sections from templates/AGENTS.md.template");
   }
   if (!AGENTS_ANCHOR_PATTERN.test(contents)) {
     fail("AGENTS.md: must anchor the vault map (`_app-vault/INDEX.md`) — padrão de âncora dupla (SCHEMA.md §8)");
@@ -176,7 +183,7 @@ const checkAgents = (root) => {
     fail("AGENTS.md: must anchor the process map (`.app-work/INDEX.md`) — padrão de âncora dupla (SCHEMA.md §8)");
   }
   if (!AGENTS_PROCESS_BAN_PATTERN.test(contents)) {
-    fail("AGENTS.md: must state that `.app-work/` is never a rule input (nunca insumo de regra) — SCHEMA.md §8");
+    fail("AGENTS.md: must state that `.app-work/` is never a rule input (`never a rule input` / `nunca insumo de regra`) — SCHEMA.md §8");
   }
   return "AGENTS.md header OK; no placeholders; dual anchors present.";
 };
@@ -208,9 +215,15 @@ const checkDecisionProtocol = (root) => {
     fail(`AGENTS.md: ponteiro para ${protocolRel} ausente (ARCH-01)`);
   }
   const protocol = fs.readFileSync(protocolPath, "utf8");
-  for (const section of ["Fonte de verdade", "Identidade e numeração", "Alteração, adição e remoção", "Promoção humana"]) {
-    if (!protocol.includes(`## ${section}`)) {
-      fail(`${protocolRel}: seção "${section}" ausente (ARCH-01)`);
+  const requiredSectionPairs = [
+    ["Fonte de verdade", "Source of truth"],
+    ["Identidade e numeração", "Identity and numbering"],
+    ["Alteração, adição e remoção", "Change, addition, and removal"],
+    ["Promoção humana", "Human promotion"],
+  ];
+  for (const [pt, en] of requiredSectionPairs) {
+    if (!protocol.includes(`## ${pt}`) && !protocol.includes(`## ${en}`)) {
+      fail(`${protocolRel}: seção "${en}" / "${pt}" ausente (ARCH-01)`);
     }
   }
   return "decision protocol: pacote entregue com protocolo local autossuficiente.";
@@ -219,8 +232,8 @@ const checkDecisionProtocol = (root) => {
 const globMatch = (rootDir, linkedPath) => {
   const segments = linkedPath.split("/");
   const fileName = segments[segments.length - 1];
-  const stem = fileName.replace(/\*/g, "");
   const prefix = fileName.slice(0, fileName.indexOf("*"));
+  const suffix = fileName.slice(fileName.lastIndexOf("*") + 1);
   const searchRoot = path.join(rootDir, ...segments.slice(0, -1));
   if (!fs.existsSync(searchRoot)) {
     return false;
@@ -240,7 +253,7 @@ const globMatch = (rootDir, linkedPath) => {
         continue;
       }
       if (fileName.includes("*")) {
-        if (baseName.startsWith(prefix) && baseName.endsWith(stem)) {
+        if (baseName.startsWith(prefix) && baseName.endsWith(suffix)) {
           return true;
         }
       } else if (baseName === fileName) {
@@ -410,6 +423,8 @@ const checkRunState = (root) => {
       fail(`${fileLabel}: stateWrite must record existence and the corresponding sha256 (null when absent)`);
     }
   }
+  const allowedRevalidationFrom = loadEnum("run-state.schema.json", "$defs.revalidation.properties.requiredFrom.enum");
+  const allowedRevalidationReason = loadEnum("run-state.schema.json", "$defs.revalidation.properties.reason.enum");
   if (Object.prototype.hasOwnProperty.call(parsed, "revalidation")) {
     const revalidation = parsed.revalidation;
     if (
@@ -419,21 +434,10 @@ const checkRunState = (root) => {
     ) {
       fail(`${fileLabel}: revalidation must be an object when present`);
     }
-    if (!new Set(["route", "reconcile", "interview", "plan", "compose"]).has(revalidation.requiredFrom)) {
+    if (!allowedRevalidationFrom.has(revalidation.requiredFrom)) {
       fail(`${fileLabel}: revalidation.requiredFrom is not an allowed phase`);
     }
-    if (
-      !new Set([
-        "route-ambiguity",
-        "reconcile-conflict",
-        "decision-promotion",
-        "pack-candidate",
-        "compose-shield-adaptation",
-        "approval-scope",
-        "issues-visibility",
-        "context-changed",
-      ]).has(revalidation.reason)
-    ) {
+    if (!allowedRevalidationReason.has(revalidation.reason)) {
       fail(`${fileLabel}: revalidation.reason is not an allowed reason`);
     }
     if (!Array.isArray(revalidation.invalidates) || revalidation.invalidates.length === 0) {
@@ -441,9 +445,9 @@ const checkRunState = (root) => {
     }
     if (
       !Array.isArray(revalidation.answerKeys) ||
-      revalidation.answerKeys.some((key) => !/^[a-f0-9]{64}$/.test(key))
+      revalidation.answerKeys.some((key) => typeof key !== "string" || !isValidQuestionKey(key))
     ) {
-      fail(`${fileLabel}: revalidation.answerKeys must contain sha256 question keys`);
+      fail(`${fileLabel}: revalidation.answerKeys must contain sha256 or kebab-case question keys`);
     }
     if (!Number.isInteger(revalidation.attempt) || revalidation.attempt < 1 || revalidation.attempt > 2) {
       fail(`${fileLabel}: revalidation.attempt must be 1 or 2`);

@@ -1,5 +1,7 @@
 .DS_Store
 *.zip
+__pycache__/
+*.py[cod]
 
 # Maintainer-only territories: product decisions and process of the kit stay local.
 _app-vault/

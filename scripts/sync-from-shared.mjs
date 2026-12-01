@@ -58,13 +58,13 @@ const listPublicManagedFiles = () => {
 
   const visit = (current) => {
     for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
-      if (entry.name.startsWith(".")) continue;
+      if (entry.name.startsWith(".") || entry.name === "__pycache__") continue;
       const absolute = path.join(current, entry.name);
       const relativePath = path.relative(REPO_ROOT, absolute).split(path.sep).join("/");
       if (isExcluded(relativePath)) continue;
       if (entry.isDirectory()) {
         visit(absolute);
-      } else if (entry.isFile() && !isRepoOnlyFile(relativePath)) {
+      } else if (entry.isFile() && !isRepoOnlyFile(relativePath) && !/[.]py[co]$/.test(entry.name)) {
         files.set(relativePath, absolute);
       }
     }
