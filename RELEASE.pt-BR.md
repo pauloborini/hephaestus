@@ -211,3 +211,10 @@ Não substitui a GitHub Release; não anexa o zip. Exclusões vêm de `packExclu
 - Tag: `v11`.
 - Artefato: `hephaestus-11.zip`.
 - Conteúdo: instruções geradas mais claras para identificar violações reais de regras, reconhecer consentimento inequívoco, continuar trabalho independente e executar testes exigidos por regra aplicável do projeto; diretrizes em prompts e templates para exigir código completo, proibir workarounds ou escape hatches, priorizar gates determinísticos e exigir propor padrão limpo antes de implementar na ausência de convenção prévia.
+
+## Décima segunda release (v12)
+
+- Versão no manifesto: `"12"`.
+- Tag: `v12`.
+- Artefato: `hephaestus-12.zip`.
+- Conteúdo: validador de governança genérico mantido pelo kit (`templates/project-rules/scripts/validate_project_rules.py`) instalado em `project-rules/scripts/validate_project_rules.py`, endurecido contra falsos positivos e falsos negativos em repositórios reais (consulta canônica a `_app-vault/` permitida, docs do projeto a partir de `AGENTS.md` permitidos, configs técnicas fora de prosa Markdown separadas, blocos de código cercados isolados, flag `--allow-external` para ponteiros de localização verificados, alcançabilidade por caminho resolvido e expansão de globs, escopo na tabela de triagem e detecção determinística de protocolo `AGENTS.md` pré-v11, placeholders e âncoras ausentes); escritas derivadas (`derivedFrom`), coexistência do registro de defeitos do projeto em `issues/`, exceções de artefatos selados (`identity-hygiene-sealed`) e nomes de pastas em inglês na lista fechada; bloqueio de upgrade do protocolo fixo do `AGENTS.md` em `maintain`, cobertura reversa de alcançabilidade em `compose`/`validate`, suporte EN/PT-BR e enums pelo schema em `scripts/validate-package.mjs`, além de cobertura automatizada completa (`validate-project-rules.test.mjs`, 237 testes aprovados).

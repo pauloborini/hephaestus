@@ -211,3 +211,10 @@ This does not replace the GitHub Release and does not attach the zip. Excludes c
 - Tag: `v11`.
 - Artifact: `hephaestus-11.zip`.
 - Content: clearer generated instructions for identifying an actual rule violation, recognizing unambiguous consent, continuing independent work, and running tests required by an applicable project rule; prompt and template guidelines enforcing complete code, prohibiting workarounds or escape hatches, preferring deterministic gates, and requiring proposing a clean pattern before implementing when one is absent.
+
+## Twelfth release (v12)
+
+- Manifest version: `"12"`.
+- Tag: `v12`.
+- Artifact: `hephaestus-12.zip`.
+- Content: generic kit-maintained governance validator (`templates/project-rules/scripts/validate_project_rules.py`) installed at `project-rules/scripts/validate_project_rules.py`, hardened against false positives and false negatives across real repositories (canonical `_app-vault/` consultation allowed, project docs from `AGENTS.md` allowed, non-Markdown stack configs separated from governance prose, fenced code blocks stripped, `--allow-external` flag for verified location pointers, resolved-path and glob reachability, triage-table scoping, deterministic detection of pre-v11 `AGENTS.md` protocols, placeholders, and missing anchors); derived writes (`derivedFrom`), project defect-registry coexistence in `issues/`, sealed-artifact exceptions (`identity-hygiene-sealed`), and closed-list English folder names synced from upstream; mandatory `AGENTS.md` fixed-protocol upgrade gate in `maintain`, reverse reachability coverage in `compose`/`validate`, bilingual EN/PT-BR and schema-driven revalidation fixes in `scripts/validate-package.mjs`, and full automated test coverage (`validate-project-rules.test.mjs`, 237 tests passing).
