@@ -60,7 +60,7 @@ O kit é agnóstico de framework e linguagem.
 
 ## Idioma do kit
 
-O inglês é o idioma canônico deste kit (**DEC-007**): `SKILL.md`, prompts de fase e docs de maintainer sem sufixo de locale. A execução de `/hephaestus` carrega `SKILL.md` (inglês), nunca este arquivo como entrypoint operacional. A documentação em português é o par `*.pt-BR.md` (`SKILL.pt-BR.md`, `README.pt-BR.md`, `COMMANDS.pt-BR.md`, `RELEASE.pt-BR.md`). Em divergência de procedimento, o inglês vence. Não existe `SKILL.en.md`. Tokens de protocolo de vault/AGENTS em `templates/` e SCHEMA (`Afeta:`, `### DEC-NNN`, headings em português) permanecem identificadores — não são um par `*.pt-BR.md`. O preenchimento voltado ao projeto segue a língua do repositório alvo.
+O inglês é o idioma canônico deste kit (**DEC-007**): `SKILL.md`, prompts de fase, referências, templates, schemas, catálogos e docs de maintainer sem sufixo de locale. A execução de `/hephaestus` carrega `SKILL.md` (inglês), nunca este arquivo como entrypoint operacional. A documentação em português é o par `*.pt-BR.md` (`SKILL.pt-BR.md`, `README.pt-BR.md`, `COMMANDS.pt-BR.md`, `RELEASE.pt-BR.md`). Em divergência de procedimento, o inglês vence. Não existe `SKILL.en.md`. Tokens de protocolo de vault/AGENTS em `templates/` e SCHEMA (`Affects:`, `### DEC-NNN`) permanecem identificadores — não são um par `*.pt-BR.md`. O preenchimento voltado ao projeto segue a língua do repositório alvo.
 
 ## Estado De Execução
 
@@ -107,11 +107,15 @@ project-rules/
   rules/
   reference/
   contracts/       (opcional)
+  scripts/
+    validate_project_rules.py   (validador de governança mantido pelo kit)
 .hephaestus/         (checkpoint do processo; opcional no pacote final)
   manifests/
 ```
 
 Categorias opcionais podem ser omitidas quando não houver material suficiente, mas `AGENTS.md` deve existir.
+
+`project-rules/scripts/validate_project_rules.py` é o validador de governança: cópia byte a byte de `templates/project-rules/scripts/validate_project_rules.py`, instalada e atualizada em toda execução (`prompts/compose.md` §Governance validator) e rodada como gate `validate`. Ele confere o contrato raiz (incluindo o protocolo fixo atual do `AGENTS.md`, âncoras e ausência de placeholders de síntese), os índices contra a tabela de triagem do `AGENTS.md`, referências quebradas, dependências Markdown de governança fora de `project-rules/` (permitindo consulta canônica a `_app-vault/`, docs existentes do projeto a partir de `AGENTS.md` e ponteiros de localização explícitos via `--allow-external`) e arquivos que nenhum índice alcança. Necessidades do projeto entram pelas flags do script, nunca por edição da cópia.
 
 `CLAUDE.md` é ponte, nunca conteúdo: uma linha `@AGENTS.md` e nada mais. Existe para que cliente que lê só `CLAUDE.md` caia no mesmo contrato, sem manter dois arquivos. Projeto que já tem `CLAUDE.md` com conteúdo próprio: reabsorver o conteúdo no `AGENTS.md`/`project-rules/` e reduzir o arquivo à ponte - nunca deixar dois contratos vivos.
 

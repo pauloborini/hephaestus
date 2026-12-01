@@ -46,11 +46,11 @@ scope: <short phrase for what the vault covers>
 
   Example below derived from:
     plans-and-quotas  Affects: [login, billing, dashboard]
-    autenticacao    Affects: [login, onboarding]
-    pagamentos      Affects: [billing]
+    authentication    Affects: [login, onboarding]
+    payments          Affects: [billing]
 -->
 
 - login → plans-and-quotas, authentication
 - billing → plans-and-quotas, payments
 - dashboard → plans-and-quotas
-- onboarding → autenticacao
+- onboarding → authentication

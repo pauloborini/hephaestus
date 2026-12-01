@@ -90,7 +90,7 @@ Every changed line must trace to the request.
 ### 4. Validation
 
 - Apply `project-rules/rules/operational_rules.md`: gates, tests, baseline, and closeout are normed there, so this file does not repeat them.
-- <fill in during synthesis: diff gates on the real stack, with command and trigger — e.g.: "Dart diff: `flutter analyze .` on each touched package + `melos run quality:changed`; governance diff: `melos run validate:project-rules`">
+- <fill in during synthesis: diff gates on the real stack, with command and trigger — e.g.: "Dart diff: `flutter analyze .` on each touched package + `melos run quality:changed`; governance diff: `python3 project-rules/scripts/validate_project_rules.py`">
 - For UI or user-facing flows when the project supports it, verify the feature end-to-end (screenshots, recordings, or E2E checks against the spec) rather than relying on code inspection alone.
 - Close against the criterion defined in `### 3. Execution`, not against an impression of done.
 
@@ -111,14 +111,14 @@ Engineering rules are self-contained in `AGENTS.md` and `project-rules/`: an ind
 <fill in during synthesis for the project — the title may be adjusted (e.g.: "Monorepo and documentation"):>
 
 - <Main apps/packages/folders and their roles; for a single-app repository, the root and relevant folders>.
-- `project-rules/`: <list the generated indexes, rules, references, and contracts — every existing component must be reachable via internal precedence or referenced here>.
+- `project-rules/`: <list the generated indexes, rules, references, contracts, and `scripts/validate_project_rules.py` — every existing component must be reachable via internal precedence or referenced here>.
 - Living product: `_app-vault/docs/decisions/` (`### DEC-NNN`); map: `_app-vault/INDEX.md`; local decision protocol: `_app-vault/docs/TEMPLATES/DECISION_PROTOCOL.md`. Process: `.app-work/`; organization map and rule: `.app-work/INDEX.md`. Each vault/process folder has its own index/README — do not duplicate folder structure here. Templates: `_app-vault/docs/TEMPLATES/`.
 - Do not create product docs in `project-rules/`. `reference/` holds only examples, catalogs, or structural configuration triggered by an index.
 
 ## Product
 
-- Living truth only in `_app-vault/docs/decisions/` (`### DEC-NNN` clauses). `INDEX.md` is a map — a pointer, not content.
-- `.app-work/` is process: never a rule input. Responsibilities: `_app-vault/` holds product/decisions (via `INDEX.md`); `.app-work/` holds execution/process (via `INDEX.md`).
+- Living truth only in `_app-vault/docs/decisions/` (`### DEC-NNN` clauses). `_app-vault/INDEX.md` is a map — a pointer, not content.
+- `.app-work/` is process: never a rule input. Responsibilities: `_app-vault/` holds product/decisions (via `_app-vault/INDEX.md`); `.app-work/` holds execution/process (via `.app-work/INDEX.md`).
 - A request that **contradicts** a living decision → warn once before applying: `⚠️ Previous decision: <value> (<file:line>) → request: <new>. Also affected: <what else depends on this>. Confirm?` Confirmed → change the text under the existing `DEC-NNN` (**the ID does not change**), append the trail note per `_app-vault/docs/TEMPLATES/DECISION_PROTOCOL.md`, and apply that confirmation to every dependent artifact and step in the current objective without asking again. Denied → do not apply.
 - Before writing decisions, read the local protocol above, including the live/removed ID inventory and index updates. A request that **adds without contradicting** → no alert and no note: new clause with `DEC-NNN` = `max+1`, never reuse a number.
 - Do not relitigate a closed decision.
