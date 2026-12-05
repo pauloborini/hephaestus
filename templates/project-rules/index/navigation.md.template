@@ -11,10 +11,7 @@
 - `ui_rules.md`: flow across screens, dialog, or overlay.
 - `error_handling_rules.md`: navigation failure or error flow.
 
-Load every triggered rule before the first edit, in batches of up to two.
-
 ## References
 
 - `api_contract_reference.md`: route, guard, or navigation flow versus endpoint/contract.
 - `project-rules/contracts/*.openapi.json`: route/guard divergence from the REST contract — consult-only.
-- Omit this section when there is no actionable reference.

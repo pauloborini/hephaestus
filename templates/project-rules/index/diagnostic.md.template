@@ -13,10 +13,7 @@
 - `security_rules.md`: the symptom involves secrets, PII, or environment.
 - `ui_rules.md`: the symptom is in presentation or interaction.
 
-Load every triggered rule before the first edit, in batches of up to two.
-
 ## References
 
 - `api_contract_reference.md`: suspected divergence from an external contract.
 - `project-rules/contracts/*.openapi.json`: divergence from the REST contract — consult-only.
-- Omit this section when there is no actionable reference.

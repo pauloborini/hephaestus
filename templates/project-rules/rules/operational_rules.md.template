@@ -26,8 +26,9 @@ Fill in during synthesis when the repository builds or deploys anything:
 
 ## Self-containment
 
-- Engineering norms must live in `AGENTS.md` or `project-rules/`.
-- A structural rule/reference/contract never references an external file to complete a decision; a spec/PRD may be consulted as a product requirement, never as a normative dependency.
+- Engineering norms must live in `AGENTS.md` or `project-rules/`. An index, rule, reference, or contract never depends on an external file to complete an engineering decision.
+- A spec/PRD may be consulted as a product requirement, never as a normative dependency; a reusable invariant taken from it must be recorded in `project-rules/`.
+- Consulting a product `DEC-NNN` or the vault's local decision protocol is allowed and does not duplicate its value.
 - Every rule, reference, and contract must be reachable from at least one index.
 
 ## Tests
@@ -38,7 +39,6 @@ Fill in during synthesis when the repository builds or deploys anything:
 
 ## Failures and baseline
 
-- Fix failures you introduced or inside the boundary.
 - A pre-existing external failure does not authorize adjacent refactoring: record command/evidence, separate the baseline, and classify the result.
 - Never declare a gate green when the command failed, even if the cause is the baseline.
 
@@ -51,5 +51,5 @@ Fill in during synthesis when the repository builds or deploys anything:
 
 - Report applied rules, executed commands, results, and pendings.
 - Classification: `ready`, `degraded-but-usable`, or `needs-followup`.
-- `ready` requires the full flow the task and its spec ask for (UI, state, data contract, request). Any part held back, mocked, or waiting on a third party downgrades to `needs-followup`, naming that part in the closeout. Anything not observed running is declared as not verified.
+- `ready` requires the full flow the task and its spec ask for (UI, state, data contract, request). Any part held back, mocked, or waiting on a third party downgrades to `needs-followup`, naming that part in the closeout. Anything not observed running is declared as not verified. For UI or user-facing flows, when the project supports it, verify end to end (screenshots, recordings, or E2E checks against the spec) rather than relying on code inspection alone.
 - Commit/push only on explicit request.

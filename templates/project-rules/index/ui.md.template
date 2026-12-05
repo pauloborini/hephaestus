@@ -12,9 +12,6 @@
 - `auth_rules.md`: restricted screen/route, session, or permission.
 - `security_rules.md`: sensitive data or PII in display/input.
 
-Load every triggered rule before the first edit, in batches of up to two.
-
 ## References
 
 - `domain_examples.md`: non-trivial entity display or mapping.
-- Omit this section when there is no actionable reference.
