@@ -12,9 +12,6 @@
 - `auth_rules.md`: the test covers access/permission.
 - `ui_rules.md`: the test covers presentation/interaction.
 
-Load every triggered rule before the first edit, in batches of up to two.
-
 ## References
 
 - `domain_examples.md`: non-trivial scenario or fixture.
-- Omit this section when there is no actionable reference.

@@ -11,10 +11,7 @@
 - `error_handling_rules.md`: new error codes or failure flow in the contract.
 - `security_rules.md`: payload with sensitive data or PII.
 
-Load every triggered rule before the first edit, in batches of up to two.
-
 ## References
 
 - `api_contract_reference.md`: format, example, or long contract.
 - `project-rules/contracts/*.openapi.json`: REST contract — consult-only; do not mutate.
-- Omit this section when there is no actionable reference.

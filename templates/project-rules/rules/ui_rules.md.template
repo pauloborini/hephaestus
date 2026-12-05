@@ -12,7 +12,3 @@ Define interface, component, and interaction norms.
 - standard dialogs/overlays;
 - loading/empty/error/permission states;
 - accessibility and input behavior.
-
-## Typical triggers
-
-- any change to a screen, component, layout, or interaction.

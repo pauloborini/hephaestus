@@ -13,9 +13,6 @@
 - `auth_rules.md`: the reorganization touches access/permission.
 - `security_rules.md`: the reorganization touches sensitive data.
 
-Load every triggered rule before the first edit, in batches of up to two.
-
 ## References
 
 - `domain_examples.md`: mapping/copyWith pattern when reorganizing a contract or shared model.
-- Omit this section when there is no actionable reference.

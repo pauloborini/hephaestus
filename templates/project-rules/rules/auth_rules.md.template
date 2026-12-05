@@ -11,8 +11,3 @@ Define authentication, authorization, and access-protection norms.
 - roles/capabilities and permission checks;
 - prohibitions (e.g. exposing tokens/secrets, bypassing guards);
 - approved behaviors to preserve across any change.
-
-## Typical triggers
-
-- auth, session, role, permission, guard, or redirect;
-- any change touching restricted flows.
