@@ -602,6 +602,7 @@ def scan_dependencies(
         if _is_inside(source.resolve(), project.contracts.resolve()):
             continue
         content = source.read_text(encoding="utf-8")
+        lines = content.splitlines()
         where = project.relative(source)
         in_index = _is_inside(source.resolve(), index_root)
         for reference, position, is_link in _references(content, include_bare_globs=source.suffix.lower() == ".md"):
@@ -609,12 +610,44 @@ def scan_dependencies(
                 continue
             if "/" not in reference and reference in BARE_CONVENTIONAL_NAMES and not is_link and not in_index:
                 continue
-            if _is_extension_fragment(project, reference, by_name):
+            if not is_link and _is_extension_fragment(project, reference, by_name):
+                continue
+            # Bare artifact names in prose are not repository paths; explicit
+            # links, index entries, and names following governance conventions remain references.
+            if (
+                "/" not in reference
+                and _is_doc_reference(reference)
+                and not is_link
+                and not in_index
+                and not re.search(r"_(?:rules|map|reference|index)\.md$", reference, re.IGNORECASE)
+            ):
                 continue
             if _has_pattern(reference):
                 if not _is_relevant_pattern(project, source, reference):
                     continue
                 base = _pattern_base(project, source, reference)
+                # A placeholder passed to a named function describes its data,
+                # not a repository dependency.
+                if (
+                    not is_link
+                    and not in_index
+                    and not _anchored_to_root(reference)
+                    and not reference.startswith(("./", "../"))
+                    and re.search(r"<[^>/]+>", reference)
+                ):
+                    line = lines[position - 1]
+                    arguments = {
+                        match.start("argument")
+                        for match in re.finditer(
+                            r"`[^`\n]*[:.][A-Za-z_]\w*`\s*\(\s*`(?P<argument>"
+                            + re.escape(reference)
+                            + r")`\s*\)",
+                            line,
+                        )
+                    }
+                    occurrences = {match.start() for match in re.finditer(re.escape(reference), line)}
+                    if occurrences and occurrences <= arguments:
+                        continue
                 allowed_pattern = (
                     _is_inside(base, rules_root)
                     or _allowed_from_root(project, source, base)
