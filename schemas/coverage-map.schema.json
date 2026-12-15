@@ -13,15 +13,18 @@
   },
   "$defs": {
     "coverageEntry": {
-      "allOf": [
-        { "$ref": "./artifact.schema.json" },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["fragmentId"],
-          "properties": { "fragmentId": { "type": "string", "minLength": 1 } }
-        }
-      ]
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fragmentId", "artifactType", "outputPath", "derivedFrom", "validationStatus"],
+      "properties": {
+        "fragmentId": { "type": "string", "minLength": 1 },
+        "artifactType": { "$ref": "./artifact.schema.json#/properties/artifactType" },
+        "outputPath": { "$ref": "./artifact.schema.json#/properties/outputPath" },
+        "derivedFrom": { "$ref": "./artifact.schema.json#/properties/derivedFrom" },
+        "validationStatus": { "$ref": "./artifact.schema.json#/properties/validationStatus" },
+        "territory": { "$ref": "./routing.schema.json#/properties/territory" },
+        "regime": { "$ref": "./routing.schema.json#/properties/regime" }
+      }
     }
   }
 }

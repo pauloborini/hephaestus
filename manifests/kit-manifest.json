@@ -1,6 +1,6 @@
 {
   "name": "hephaestus",
-  "version": "13",
+  "version": "14",
   "distributionMode": "zip-release",
   "packExcludes": [
     "_app-vault",
