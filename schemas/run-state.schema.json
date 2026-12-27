@@ -139,7 +139,16 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["outputPath", "phase", "validationStatus"],
+      "dependentSchemas": {
+        "operation": {
+          "properties": {
+            "phase": { "const": "apply" },
+            "validationStatus": { "const": "valid" }
+          }
+        }
+      },
       "properties": {
+        "operation": { "const": "delete" },
         "outputPath": {
           "type": "string",
           "minLength": 1

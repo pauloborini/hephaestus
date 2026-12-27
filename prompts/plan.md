@@ -68,7 +68,7 @@ Each finding in `.hephaestus/manifests/findings.json` (valid against `schemas/fi
 - `operation` = `create` (index absent in the repository) or `amend` (line upsert over the existing index) — never `overwrite` and never line removal: a line is permanent by protocol (`.app-work/issues/README.md`);
 - `origin` = the finding's `findingSignature`, or the `fragmentId` when the finding traces to an inventoried fragment — mandatory tracing like any other operation;
 - `destructive` derived by the same mechanical definition below (the upsert is additive: in `maintain` it derives `false`);
-- state at minting: a finding that the same run's operations resolve is planned as `FIXED`; a finding of `type: identity-hygiene-sealed` (`references/vault-schema/SCHEMA.md` §2.5) is planned as `WONTFIX` with reason `sealed`; every other finding is planned as `OPEN`. A line never leaves the Open section because its defect was not re-detected;
+- for each new signature, name the specific defect, the planned repair and its observable check in `rationale`. Keep `OPEN` unless composition proves that repair for that signature. Plan `identity-hygiene-sealed` as `WONTFIX` with reason `sealed`. Existing signatures stay unchanged. Follow the Issues rules in `references/vault-schema/SCHEMA.md` §2;
 - a run with no recorded finding carries no issue operation, and nothing is planned for `issues/`.
 
 ## Reference sweep

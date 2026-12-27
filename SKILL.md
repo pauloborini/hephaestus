@@ -64,9 +64,11 @@ English is the canonical language of this kit (**DEC-007**): `SKILL.md`, phase p
 
 ## Execution state
 
+Before any write under `.hephaestus/`, including the first checkpoint or an interruption mark, apply the private storage check in [preflight](prompts/preflight.md#private-storage). Stop without writing if it fails. This also applies on resume, before saving temporary answers and before backing up files. The versioned project state follows its own protocol below.
+
 For multi-step work, keep a checkpoint at `.hephaestus/manifests/run-state.json` in the user's workspace.
 
-That file is required whenever work spans multiple phases, so a run can resume after interruption. It is process machinery, not part of the generated canonical structure. The `.hephaestus/` directory is fully ephemeral and gitignored: staging, backup, run-state and execution ledgers live there, and the `.hephaestus/` line in the target `.gitignore` is guaranteed by the `apply` phase.
+That file is required whenever work spans multiple phases, so a run can resume after interruption. It is process machinery, not part of the generated canonical structure. The `.hephaestus/` directory is fully ephemeral and gitignored: staging, backup, run-state and execution ledgers live there, and `apply` ensures the target `.gitignore` retains the directory exclusion. That later write cannot protect earlier phases.
 
 ## Project state
 

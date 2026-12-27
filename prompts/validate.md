@@ -56,6 +56,8 @@ Check whether the package meets the kit's minimum contract. A parameterized phas
 - external dependencies cited by `project-rules/` were recorded in `.hephaestus/manifests/external-references-report.json`, when they exist;
 - `.hephaestus/manifests/external-references-report.json`, when present, satisfies `schemas/external-references-report.schema.json`;
 - `.hephaestus/manifests/run-state.json` exists and correctly distinguishes `in_progress`, `produced`, `validated`, and `failed`;
+- validate the checkpoint against `schemas/run-state.schema.json`. Older entries without `operation` remain readable. On `Target: applied`, require a one-to-one match between `staging-deletions.json` paths, the completed deletion receipts of this transaction and `artifactsWritten` entries with `operation: delete`. Check each path is absent on disk. Missing, repeated, unexpected or unproven deletions block validation before recording `validated`. Do not infer success from a legacy entry without an operation;
+- for new kit issue rows, recheck the specific repair evidence against the target and the ID allocation against the original index under `references/vault-schema/SCHEMA.md` §2, Issues. A path change alone never proves a repair;
 - remaining pendings, conflicts, and ambiguities are explicit.
 
 ## Writes to the repository
