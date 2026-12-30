@@ -218,3 +218,10 @@ Não substitui a GitHub Release; não anexa o zip. Exclusões vêm de `packExclu
 - Tag: `v12`.
 - Artefato: `hephaestus-12.zip`.
 - Conteúdo: validador de governança genérico mantido pelo kit (`templates/project-rules/scripts/validate_project_rules.py`) instalado em `project-rules/scripts/validate_project_rules.py`, endurecido contra falsos positivos e falsos negativos em repositórios reais (consulta canônica a `_app-vault/` permitida, docs do projeto a partir de `AGENTS.md` permitidos, configs técnicas fora de prosa Markdown separadas, blocos de código cercados isolados, flag `--allow-external` para ponteiros de localização verificados, alcançabilidade por caminho resolvido e expansão de globs, escopo na tabela de triagem e detecção determinística de protocolo `AGENTS.md` pré-v11, placeholders e âncoras ausentes); escritas derivadas (`derivedFrom`), coexistência do registro de defeitos do projeto em `issues/`, exceções de artefatos selados (`identity-hygiene-sealed`) e nomes de pastas em inglês na lista fechada; bloqueio de upgrade do protocolo fixo do `AGENTS.md` em `maintain`, cobertura reversa de alcançabilidade em `compose`/`validate`, suporte EN/PT-BR e enums pelo schema em `scripts/validate-package.mjs`, além de cobertura automatizada completa (`validate-project-rules.test.mjs`, 237 testes aprovados).
+
+## Décima quinta release (v15)
+
+- Versão no manifesto: `"15"`.
+- O validador de governança confere os apontadores de domínio, o vocabulário de features e o índice reverso com os cabeçalhos das decisões. Campos ausentes e formatos legados sem suporte geram avisos explícitos.
+- As duas etapas de verificação comparam o mapa de cobertura com os fragmentos da execução. IDs ausentes, duplicados ou desconhecidos reprovam o gate.
+- O template operacional aciona a validação em alterações do vault. O protocolo de decisões e a fixture do pacote seguem o mesmo contrato.

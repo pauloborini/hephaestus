@@ -477,7 +477,7 @@ Backstop is a safety net, not the main path.
   and is tagged on every feature it touches. There is no "cross-cutting" domain of pointers only.
 - **Derivation, not free writing.** On divergence, `Affects:` is the truth and `INDEX.md` is corrected.
   Derivation runs **at write time** (§5.3 step 4), not only in the maintenance sweep
-  (`/hephaestus` mode `maintain`).
+  (`/hephaestus` mode `maintain`). The operational `validate` gate checks the projection on vault diffs.
 
 ---
 

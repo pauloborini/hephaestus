@@ -17,12 +17,15 @@ Checks:
   `project-rules/` may also consult canonical `_app-vault/` files and explicit `--allow-external`
   location pointers; technical `.json`/`.yaml`/`.yml` files outside `project-rules/` are code/config,
   not governance prose; data files inside `project-rules/` are validated as targets, not prose);
+- vault index: domain pointers, feature vocabulary and the reverse projection of Affects;
 - orphan: a file in `project-rules/{rules,reference,contracts}/` reached by no index.
 """
 
 from __future__ import annotations
 
 import argparse
+import json
+from collections import Counter
 import re
 import sys
 from dataclasses import dataclass
@@ -736,6 +739,156 @@ def scan_reachability(project: Project, artifacts: List[Path]) -> List[Violation
     return violations
 
 
+def _vault_text(path: Path) -> str:
+    content = _strip_fenced_code_blocks(path.read_text(encoding="utf-8-sig"))
+    return re.sub(r"<!--.*?-->", "", content, flags=re.DOTALL)
+
+
+def scan_vault_index(project: Project) -> List[Violation]:
+    vault = project.root / "_app-vault"
+    index = vault / "INDEX.md"
+    decisions = vault / "docs" / "decisions"
+    if not index.is_file():
+        print("vault index: skipped (missing _app-vault/INDEX.md)")
+        return []
+    aliases = {"Domínios": "Domains", "Features válidas": "Valid features", "Por feature": "By feature"}
+    sections = {}
+    for part in re.split(r"(?m)^##[ \t]+", _vault_text(index))[1:]:
+        title, _, body = part.partition("\n")
+        name = aliases.get(title.strip(), title.strip())
+        sections.setdefault(name, []).append(body)
+    required = ("Domains", "Valid features", "By feature")
+    if not any(name in sections for name in required):
+        print("vault index: skipped (legacy headings)")
+        return []
+
+    violations: List[Violation] = []
+
+    def fail(kind: str, message: str) -> None:
+        violations.append(Violation(project.relative(index), 1, "invalid_vault_" + kind, message))
+
+    for name in required:
+        if len(sections.get(name, [])) != 1:
+            fail("index", f"expected one ## {name}")
+    if violations:
+        return violations
+    if list(sections).index("Valid features") > list(sections).index("By feature"):
+        fail("feature", "Valid features must precede By feature")
+
+    if not decisions.is_dir():
+        print("vault index: skipped (missing docs/decisions/)")
+        return violations
+    files = {path.stem: path for path in decisions.glob("*.md") if path.is_file()}
+    pointers = []
+    for link in re.findall(r"\]\(([^)\n]+)\)", sections["Domains"][0]):
+        match = re.fullmatch(r"(?:\./)?docs/decisions/([^/]+)\.md", link.strip())
+        if not match:
+            fail("domains", f"unexpected pointer {link}")
+            continue
+        pointers.append(match[1])
+    for name in sorted(set(files) | set(pointers)):
+        if name not in files or pointers.count(name) != 1:
+            fail("domains", f"{name}: expected {int(name in files)} pointer(s), found {pointers.count(name)}")
+
+    slug = r"[a-z0-9]+(?:-[a-z0-9]+)*"
+    vocabulary = sections["Valid features"][0].replace("`", "").strip()
+    if not files and vocabulary in ("(none)", "(nenhuma)"):
+        vocabulary = ""
+    tags = [item.strip() for item in re.split(r"[,\n]", vocabulary) if item.strip()]
+    if any(not re.fullmatch(slug, tag) for tag in tags) or len(tags) != len(set(tags)):
+        fail("feature", "expected distinct kebab-case tags in Valid features")
+
+    expected: Dict[str, Set[str]] = {}
+    skipped = set()
+    for name, path in sorted(files.items()):
+        header = re.split(r"(?m)^##", _vault_text(path), maxsplit=1)[0]
+        fields = re.findall(r"(?m)^(?:Affects|Afeta):[ \t]*(.*)$", header)
+        if not fields:
+            skipped.add(name)
+            print(f"vault index: skipped {name} (missing Affects/Afeta)")
+            continue
+        if len(fields) != 1 or not re.fullmatch(r"\[.*\]", fields[0].strip()):
+            fail("feature", f"{name}: expected one Affects: [tag, ...] field")
+            continue
+        raw = fields[0].strip()[1:-1].strip()
+        for item in raw.split(",") if raw else []:
+            tag = item.strip().strip("`")
+            if tag not in tags:
+                fail("feature", f"{name}: {tag!r} outside Valid features")
+            expected.setdefault(tag, set()).add(name)
+
+    actual: Dict[str, Set[str]] = {}
+    for line in sections["By feature"][0].splitlines():
+        if not line.strip():
+            continue
+        match = re.fullmatch(r"[-*]\s+(\S+)\s*(?:→|->)\s*(.+)", line.strip().replace("`", ""))
+        if not match:
+            fail("reverse", f"invalid By feature row: {line}")
+            continue
+        tag, targets = match.groups()
+        names = [item.strip() for item in targets.split(",")]
+        if tag in actual or len(names) != len(set(names)) or tag not in tags:
+            fail("reverse", f"{tag}: duplicate row, duplicate domain or undeclared tag")
+        actual.setdefault(tag, set()).update(names)
+    for tag in sorted(expected.keys() | actual.keys()):
+        wanted = expected.get(tag, set())
+        found = actual.get(tag, set()) - skipped
+        if wanted != found:
+            fail("reverse", f"{tag}: expected {sorted(wanted)}, found {sorted(found)}")
+    if not violations:
+        print("vault index: checked (partial)" if skipped else "vault index: checked")
+    return violations
+
+
+def check_coverage_map(root: Path, relative_map: str) -> int:
+    """Compare only the explicitly selected run, independently of staging completeness."""
+    fragments = root / ".hephaestus/manifests/fragments.json"
+    coverage = root / relative_map
+    if not _is_inside(coverage.resolve(), root.resolve()):
+        print("[invalid_coverage_map] map outside repository")
+        return 1
+    for path in (fragments, coverage):
+        if not path.is_file():
+            print(f"coverage map: skipped (missing {path.name})")
+            return 0
+    try:
+        source = json.loads(fragments.read_text(encoding="utf-8-sig"))
+        mapping = json.loads(coverage.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError) as error:
+        print(f"[invalid_coverage_map] {error}")
+        return 1
+    entries = mapping.get("coverageEntries") if isinstance(mapping, dict) else None
+    if not isinstance(source, list) or not isinstance(entries, list):
+        print("coverage map: skipped (legacy manifest format)")
+        return 0
+
+    counts = []
+    for label, rows in (("fragments", source), ("coverageEntries", entries)):
+        ids = Counter()
+        for pos, row in enumerate(rows):
+            token = row.get("fragmentId") if isinstance(row, dict) else None
+            if not isinstance(token, str) or not token.strip():
+                print(f"[invalid_coverage_map] {label}[{pos}]: missing fragmentId")
+                return 1
+            ids[token] += 1
+        counts.append(ids)
+    expected, actual = counts
+    errors = []
+    for name in sorted(expected.keys() | actual.keys()):
+        if expected[name] > 1 or actual[name] > 1:
+            errors.append(f"duplicate fragment {name}")
+        if name not in actual:
+            errors.append(f"missing fragment {name}")
+        if name not in expected:
+            errors.append(f"unknown fragment {name}")
+    if errors:
+        for error in errors:
+            print(f"[invalid_coverage_map] {error}")
+        return 1
+    print(f"coverage map: checked ({len(expected)} fragments)")
+    return 0
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
@@ -760,10 +913,18 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             "(file path or directory prefix ending in '/'; repeatable)"
         ),
     )
+    parser.add_argument(
+        "--coverage-map",
+        metavar="PATH",
+        help="check only this run's coverage map against .hephaestus/manifests/fragments.json",
+    )
     args = parser.parse_args(argv)
+    if args.coverage_map:
+        return check_coverage_map(Path(args.root), args.coverage_map)
     project = Project(Path(args.root), args.extra_source, args.allow_external)
 
     violations = scan_root_contract(project)
+    violations += scan_vault_index(project)
     if not project.rules.is_dir():
         violations.append(Violation("project-rules", 1, "missing_project_rules", "project-rules/ does not exist"))
     else:

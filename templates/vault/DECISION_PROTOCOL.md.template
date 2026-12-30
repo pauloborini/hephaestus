@@ -33,7 +33,7 @@ Living statement of the rule.
 
 - Before contradicting a living rule, present the previous value, source, new value, and other affected dependencies; obtain applicable human confirmation. Only then, if the value changes, change the statement under the same `DEC-NNN` and append a note right below: `_Changed YYYY-MM-DD — was: <old value>. Reason: <reason>._`
 - New notes go above old ones; keep at most about three.
-- An addition without contradiction creates a new `DEC-NNN`, with no change note. A new domain or feature requires updating `## Domains`, the feature vocabulary, and `## By feature` in `INDEX.md`; derive the index from the `Affects:` fields in the same write.
+- An addition without contradiction creates a new `DEC-NNN`, with no change note. A new domain or feature requires updating `## Domains`, the feature vocabulary, and `## By feature` in `INDEX.md`; derive the index from the `Affects:` fields in the same write. On every vault change run the operational `validate` gate and review any skipped legacy fields.
 - Removal is rare: first, search for pending citations across the whole repository, including `.app-work/`. Pending citations must be resolved before removal; search with `rg --hidden` or explicit paths, since `.app-work/` is hidden. After authorization, remove the clause and append to `## History`: `- YYYY-MM-DD — DEC-NNN removed. Was: <old rule>. Reason: <reason>.` That ID must not remain as a live clause and must not be reused.
 - A rule reaching more than one domain updates every affected file and cites the sibling decisions in the notes.
 
