@@ -109,7 +109,7 @@ const toPublicBytes = (relativePath, sourceBytes) => {
 
 const hash = (bytes) => crypto.createHash("sha256").update(bytes).digest("hex");
 
-const plan = () => {
+const plan = (selected) => {
   const source = sourceRoot();
   if (!fs.existsSync(source)) {
     throw new Error(`Shared source not found: ${source}`);
@@ -119,7 +119,11 @@ const plan = () => {
   const sourceFiles = listFiles(source);
   const targetFiles = listPublicManagedFiles();
   const allPaths = new Set([...sourceFiles.keys(), ...targetFiles.keys()]);
+  for (const file of selected) {
+    if (!allPaths.has(file)) throw new Error("Unknown managed path: " + file);
+  }
   for (const relativePath of [...allPaths].sort()) {
+    if (selected.size && !selected.has(relativePath)) continue;
     const sourcePath = sourceFiles.get(relativePath);
     const targetPath = path.join(REPO_ROOT, relativePath);
     if (!sourcePath) {
@@ -181,7 +185,7 @@ const selfTest = () => {
 };
 
 const usage = () => {
-  console.log(`Usage: node scripts/sync-from-shared.mjs --check|--apply|--self-test
+  console.log(`Usage: node scripts/sync-from-shared.mjs --check|--apply [--file <managed-path> ...] or --self-test
 
 Copies the managed English Hephaestus tree from Shared into this repository.
 The public Portuguese documentation, release files, scripts, and resources stay
@@ -207,7 +211,15 @@ const main = () => {
     return 2;
   }
 
-  const changes = plan();
+  const selected = new Set();
+  for (let i = 3; i < process.argv.length; i += 2) {
+    if (process.argv[i] !== "--file" || !process.argv[i + 1]) {
+      usage();
+      return 2;
+    }
+    selected.add(process.argv[i + 1]);
+  }
+  const changes = plan(selected);
   if (changes.length === 0) {
     console.log("sync-from-shared: no changes");
     return 0;
@@ -236,7 +248,7 @@ const main = () => {
     }
   }
   console.log(`sync-from-shared: applied ${changes.length} file(s)`);
-  return plan().length === 0 ? 0 : 1;
+  return plan(selected).length === 0 ? 0 : 1;
 };
 
 process.exitCode = main();

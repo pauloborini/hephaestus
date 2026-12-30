@@ -64,9 +64,9 @@ O inglês é o idioma canônico deste kit (**DEC-007**): `SKILL.md`, prompts de 
 
 ## Estado De Execução
 
-Durante o processo, a execução deve manter checkpoint em `.hephaestus/manifests/run-state.json` no workspace do usuário.
+Antes de gravar qualquer arquivo em `.hephaestus/`, siga a [verificação de armazenamento privado](prompts/preflight.md#private-storage). Confirme que cada destino está ignorado pelo Git e que nenhum arquivo nessa pasta está rastreado. Se a proteção falhar, interrompa antes de escrever, inclusive no primeiro checkpoint, na retomada, ao guardar respostas temporárias ou ao fazer o backup.
 
-Esse arquivo é obrigatório sempre que houver trabalho multi-etapa, para permitir retomada confiável após interrupção. Ele é mecanismo do processo; não faz parte da estrutura canônica do pacote gerado. O diretório `.hephaestus/` é 100% efêmero e gitignored: staging, backup, run-state e ledgers de execução vivem lá, e a linha `.hephaestus/` no `.gitignore` do alvo é garantida pela fase `apply`.
+Em trabalhos de várias etapas, mantenha o checkpoint em `.hephaestus/manifests/run-state.json` no workspace do usuário para permitir a retomada após uma interrupção. A pasta `.hephaestus/` guarda os arquivos temporários de preparação, backup e execução. A fase `apply` garante a exclusão da pasta no `.gitignore` do projeto. A proteção precisa estar ativa desde a primeira gravação.
 
 ## Estado do projeto
 

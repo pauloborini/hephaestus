@@ -42,6 +42,7 @@ scope: <short phrase for what the vault covers>
 
 <!--
   Reverse index DERIVED from the `Affects:` fields of docs/decisions/*.md. Never written by hand.
+  The operational validate gate checks domains, vocabulary and reverse edges.
   Diverged from `Affects:`? `Affects:` is the truth; fix it here.
 
   Example below derived from:

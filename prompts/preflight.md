@@ -10,6 +10,15 @@ Guard the ground before any work: require a git repository and a clean worktree,
 - kit `catalog/routing-defaults.json` and `catalog/drift-catalog.json` (base catalog);
 - `.app-work/hephaestus-state.json`, when present: `meta.adoptionStatus`, `routing` overlay, `shield`, and `answers` are consumed in later phases.
 
+## Private storage
+
+Run this read-only check from the repository root before the first write, on every resume and before each batch of ephemeral writes. Check the intended destinations before creating them.
+
+1. Confirm `git rev-parse --is-inside-work-tree` prints `true`. Reject a symlink at the storage root or on the path to any output.
+2. Require `git ls-files -- .hephaestus` to succeed with empty output. An ignore rule cannot protect tracked files.
+3. Require `git check-ignore -q -- .hephaestus/` and a separate `git check-ignore -q -- "<path>"` for **each** target to exit zero. This includes `.hephaestus/manifests/run-state.json`, temporary answers and each backup. A single successful match in a list cannot prove coverage of the other paths.
+4. On any failure, stop before writing, even a blocked checkpoint. Tell the user which protection is missing. The repository needs an effective `.hephaestus/` exclusion, no tracked files in that directory and a clean worktree. Never change Git configuration, the index or a canonical file to bypass this check. Once protected, repeat preflight and resume the same run when its receipts still match.
+
 ## Mode resolution
 
 - `.app-work/hephaestus-state.json` **absent** ⇒ `mode: adopt`;
@@ -21,7 +30,7 @@ Guard the ground before any work: require a git repository and a clean worktree,
 
 ## Gate
 
-- valid git repository: `git rev-parse --is-inside-work-tree` exits `0`;
+- private storage check passed before writing the mode or marking an interrupted checkpoint;
 - a new run requires a clean worktree in both modes, with no override. Resuming the same `runId` admits only deltas proven by `stateWrite` and existing transactional receipts; any unproven change blocks, also with no override. Use `git status --porcelain --untracked-files=all` so files under an untracked directory are not hidden. Ignore only this run's own ephemeral artifacts under `.hephaestus/`, never other files;
 - state handoff between runs: distinguish the delta on `.app-work/hephaestus-state.json` authored by a **prior kit run** (proven by that run's `stateWrite` receipt and an `adoptionStatus` coherent with the recorded cycle) from a non-kit delta — it is legitimate residue of the declared INV1 exception, never garbage to clean. A new run (new `runId`) with the state changed by a prior run blocks **oriented**: list the delta and the expected action — the user commits or discards the versioned state; the kit never cleans, reverts, or overwrites the state on its own initiative (INV1). Once the user acts, the new run resolves `mode` from `meta.adoptionStatus` normally;
 - on first entry, record `stateWrite: { exists, sha256 }` with the observed answers file (`sha256: null` when absent); on resume, compare with the previous receipt before any merge. Do not update the receipt with concurrent bytes to make them look authorized;

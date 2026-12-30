@@ -154,11 +154,12 @@ recommends its manual removal.
   same folder under its own ID prefix and fix protocol. The kit never renames, merges, renumbers,
   or rewrites that registry: every file in `issues/` other than `INDEX.md` is non-touch. The kit
   writes `INDEX.md` by line upsert, following the column layout of the repository's current file;
-  the kit templates apply only when the folder does not exist yet. Two states are minted directly:
-  a finding that the operations of the same run resolve enters as `FIXED` (the run is the fix
-  origin), and a finding inside an engine-sealed artifact (§2.5) enters as `WONTFIX` with reason
-  `sealed`. The kit never writes `VERIFIED` or `CLOSED`, and never closes a line because its defect
-  was not re-detected. **Visibility (repository-wide):** a
+  the kit templates apply only when the folder does not exist yet.
+  - Walk planned findings in order. Skip any `findingSignature` already in the index or minted during this pass without changing its row or consuming an ID.
+  - For new rows, compute the highest occupied number from the ID columns of Open, In verification and Closed only (zero for an empty index). The next free ID is that number plus one. The header is a pointer, never an occupied ID. On a malformed or inconsistent counter, report the discrepancy as pending and use the tables. Allocate sequentially, never reusing IDs. Advance the header when present after each new row. An empty scaffold issues `ISSUE-001` first.
+  - A sealed finding (§2.5) enters as `WONTFIX` with reason `sealed`. Otherwise put a new signature in In verification as `FIXED` only if this run's identified repair demonstrably resolves the exact defect. Record the run and the observed before/after result without sensitive content. For two broken links on one path, check each link separately against its destination. Editing the file or failing to rediscover the defect proves nothing by itself. Keep every unproven new finding `OPEN`. The kit never writes `VERIFIED` or `CLOSED`.
+
+  **Visibility (repository-wide):** a
   **private** repo versions `issues/` and the other process folders (traceability + collaboration);
   a **public** repo ignores `issues/`, `guides/`, `brainstorming/`, `prd/`, and `archive/` via
   `.app-work/.gitignore`, keeping only the maps, the state, `roadmap/`, and `docs/` versioned.
@@ -476,7 +477,7 @@ Backstop is a safety net, not the main path.
   and is tagged on every feature it touches. There is no "cross-cutting" domain of pointers only.
 - **Derivation, not free writing.** On divergence, `Affects:` is the truth and `INDEX.md` is corrected.
   Derivation runs **at write time** (§5.3 step 4), not only in the maintenance sweep
-  (`/hephaestus` mode `maintain`).
+  (`/hephaestus` mode `maintain`). The operational `validate` gate checks the projection on vault diffs.
 
 ---
 

@@ -108,7 +108,17 @@ const instantiateFromTemplates = (root) => {
   writeFile(
     root,
     "_app-vault/docs/decisions/plans-and-quotas.md",
-    "# Plans and quotas\n\nAffects: [billing]\n\n### DEC-001 — Free quota\n\nFree plan allows 10 exports/mo.\n",
+    "# Plans and quotas\n\nAffects: [login, billing, dashboard]\n\n### DEC-001 — Free quota\n\nFree plan allows 10 exports/mo.\n",
+  );
+  writeFile(
+    root,
+    "_app-vault/docs/decisions/authentication.md",
+    "# Authentication\n\nAffects: [login, onboarding]\n\n### DEC-002 — Access\n\nSign in before onboarding.\n",
+  );
+  writeFile(
+    root,
+    "_app-vault/docs/decisions/payments.md",
+    "# Payments\n\nAffects: [billing]\n\n### DEC-003 — Invoice\n\nIssue an invoice on payment.\n",
   );
   writeFile(
     root,
@@ -189,6 +199,7 @@ test("templates: pacote instanciado de templates/ passa no validate_project_rule
   const py = runPyValidator(pkg);
   assert.equal(py.status, 0, `${py.stdout}\n${py.stderr}`);
   assert.match(py.stdout, /zero external dependency; graph reachable/);
+  assert.match(py.stdout, /vault index: checked/);
 
   const js = runNode(["scripts/validate-package.mjs", pkg]);
   assert.equal(js.status, 0, `${js.stdout}\n${js.stderr}`);

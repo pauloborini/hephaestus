@@ -298,6 +298,48 @@ const checkIndexes = (root) => {
   return `${indexFiles.length} index file(s) reference existing targets.`;
 };
 
+const checkAppliedDeletions = (root, state) => {
+  const manifest = readJsonObject(path.join(root, ".hephaestus", "staging-deletions.json"));
+  const deleted = state.artifactsWritten.filter((item) => item.operation === "delete");
+  if (manifest && (manifest.version !== 1 || !Array.isArray(manifest.paths))) {
+    fail("staging-deletions.json: expected version 1 and paths");
+  }
+  const paths = manifest?.paths ?? [];
+  const expected = new Set(paths);
+  if (expected.size !== paths.length || deleted.length !== paths.length ||
+      new Set(deleted.map((item) => item.outputPath)).size !== deleted.length ||
+      deleted.some((item) => !expected.has(item.outputPath))) {
+    fail("staging-deletions.json: paths must match deletion checkpoints exactly once");
+  }
+  const ledger = readJsonObject(path.join(root, ".hephaestus", "manifests", "transaction-writes.json"));
+  if (!paths.length && !ledger) return;
+  if (ledger?.runId !== state.runId || !Array.isArray(ledger.writes)) {
+    fail("transaction-writes.json: missing receipts for the current run");
+  }
+  for (const entry of ledger.writes) {
+    if (entry?.after?.exists !== false || entry.operation === "move") continue;
+    if (!expected.delete(entry.path) || entry.after.sha256 !== null ||
+        entry.before?.exists !== true || typeof entry.before.sha256 !== "string" || !/^[a-f0-9]{64}$/.test(entry.before.sha256)) {
+      fail("transaction-writes.json: unexpected, duplicate or unproven deletion");
+    }
+    const parts = entry.path.split("/");
+    if (path.isAbsolute(entry.path) || entry.path.includes("\\") ||
+        parts.some((part) => !part || part === "." || part === "..")) {
+      fail("staging-deletions.json: invalid relative path");
+    }
+    let current = root;
+    for (const part of parts) {
+      current = path.join(current, part);
+      const stat = fs.lstatSync(current, { throwIfNoEntry: false });
+      if (!stat) break;
+      if (!stat.isDirectory() || stat.isSymbolicLink() || current === path.join(root, entry.path)) {
+        fail("staging-deletions.json: path still present or unsafe");
+      }
+    }
+  }
+  if (expected.size) fail("transaction-writes.json: missing deletion receipt");
+};
+
 const checkRunState = (root) => {
   const runStatePath = path.join(root, ".hephaestus", "manifests", "run-state.json");
   const parsed = readJsonObject(runStatePath);
@@ -383,9 +425,20 @@ const checkRunState = (root) => {
   if (!Array.isArray(parsed.artifactsWritten)) {
     fail(`${fileLabel}: artifactsWritten must be an array`);
   }
+  const artifactSchema = loadSchema("run-state.schema.json").$defs.artifactState;
   for (const [index, artifact] of parsed.artifactsWritten.entries()) {
     if (typeof artifact !== "object" || artifact === null || Array.isArray(artifact)) {
       fail(`${fileLabel}: artifactsWritten[${index}] must be an object`);
+    }
+    if (Object.keys(artifact).some((key) => !Object.hasOwn(artifactSchema.properties, key))) {
+      fail("run-state.json: unknown artifact property");
+    }
+    if (Object.hasOwn(artifact, "operation")) {
+      const conditions = artifactSchema.dependentSchemas.operation.properties;
+      if (artifact.operation !== artifactSchema.properties.operation.const ||
+          artifact.phase !== conditions.phase.const || artifact.validationStatus !== conditions.validationStatus.const) {
+        fail("run-state.json: invalid artifact operation, phase or validation status");
+      }
     }
     if (typeof artifact.outputPath !== "string" || artifact.outputPath.length === 0) {
       fail(`${fileLabel}: artifactsWritten[${index}].outputPath must be non-empty string`);
@@ -454,6 +507,10 @@ const checkRunState = (root) => {
     }
   }
 
+  if (parsed.currentPhase === "verify_applied" || parsed.currentPhase === "closeout" ||
+      phaseStates.apply.status === "validated" || parsed.status === "completed") {
+    checkAppliedDeletions(root, parsed);
+  }
   return "run-state.json: required keys, enums and no unknown properties.";
 };
 
